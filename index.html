@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musselburgh Slaters invoice</title>
+<meta name="theme-color" content="#16191d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoice">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Plan: one white sheet laid out like the paper invoice pad, filled in directly; light only so screenshots always look like paper. */
+:root{color-scheme:light;--bg:#e9ecf0;--paper:#ffffff;--ink:#16191d;--muted:#5d6672;--line:#c9d0d8;--field:#f5f7f9;--accent:#1f4e8c;
+--display:Georgia,"Times New Roman",Times,serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 var(--body)}
+input,textarea,button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sheet{max-width:520px;margin:16px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.head{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.head h1{font:700 26px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
+.head p{margin:2px 0;font-size:13px;color:var(--muted)}
+.head .tel{font-size:15px;color:var(--ink);font-weight:600}
+.kind{display:flex;gap:8px}
+.kind label{flex:1;position:relative}
+.kind input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.kind span{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--muted)}
+.kind input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.kind input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f>span,.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.f input,.f textarea{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:10px 11px;font-size:16px}
+.f textarea{resize:none;overflow:hidden;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:360px){.two{grid-template-columns:1fr}}
+.price{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:12px}
+.price label{font:700 20px var(--display)}
+.price div{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:700}
+.price input{width:150px;text-align:right;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:9px 11px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.guar{display:flex;align-items:center;gap:10px}
+.guar input{width:70px;text-align:center;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:9px;font-size:16px;font-weight:600}
+.sig input{border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;font:italic 22px var(--display);padding:6px 2px}
+.sig input::placeholder{font:400 15px var(--body);color:#9aa3ad}
+</style>
+<main class="sheet" id="sheet">
+  <header class="head">
+    <h1>Musselburgh Slaters LTD</h1>
+    <p class="tel">Tel: 0131 665 1308 / 07845 945734</p>
+    <p>Registered company address: 4 Allan Terrace, Musselburgh, EH21 6AQ</p>
+    <p>Company number: SC667701</p>
+  </header>
+
+  <div class="kind" role="radiogroup" aria-label="Type of document">
+    <label><input type="radio" name="kind" id="kind-invoice" value="Invoice" checked><span>Invoice</span></label>
+    <label><input type="radio" name="kind" id="kind-estimate" value="Estimate"><span>Estimate</span></label>
+  </div>
+
+  <label class="f"><span>Customer name</span><input id="cust-name" data-s autocomplete="off"></label>
+  <label class="f"><span>Job address</span><input id="cust-addr" data-s autocomplete="off"></label>
+  <label class="f"><span>Date</span><input id="inv-date" data-s type="date"></label>
+
+  <label class="f"><span>Work carried out</span><textarea id="work-desc" data-s rows="6"></textarea></label>
+
+  <div class="price">
+    <label for="price">Total price</label>
+    <div><span>£</span><input id="price" data-s inputmode="decimal" placeholder="0.00"></div>
+  </div>
+
+  <div class="guar"><label class="lab" for="guarantee-yrs">Guarantee</label><input id="guarantee-yrs" data-s inputmode="numeric" placeholder="0"><span>year(s)</span></div>
+
+  <label class="f sig"><span>Signed</span><input id="signature" data-s placeholder="Type name here" autocomplete="off"></label>
+
+</main>
+
+<style>
+.actions{max-width:520px;margin:14px auto 24px;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.actions button{cursor:pointer;min-height:50px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:17px;font-weight:600;padding:10px 14px}
+.actions .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.actions p{margin:0;font-size:14px;color:var(--muted);text-align:center}
+.actions #msg{color:var(--ink);font-weight:600}
+.actions #msg:empty{display:none}
+@media print{
+  body{background:#fff}
+  .actions,.kind label:has(input:not(:checked)){display:none!important}
+  .sheet{border:0;margin:0;max-width:none;padding:0}
+  .f input,.f textarea,.price input,.guar input{border-color:transparent;background:transparent;padding-left:0}
+}
+</style>
+<div class="actions">
+  <button type="button" class="primary" id="pdfBtn">Send or save PDF</button>
+  <button type="button" id="printBtn" hidden>Print</button>
+  <button type="button" id="clearBtn">Clear for next invoice</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <p>Or take a screenshot of the form and send that.</p>
+</div>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='musselburgh-slaters-invoice-v1';
+var CO={name:'Musselburgh Slaters LTD',tel:'Tel: 0131 665 1308 / 07845 945734',addr:'Registered company address: 4 Allan Terrace, Musselburgh, EH21 6AQ',num:'Company number: SC667701'};
+var $=function(id){return document.getElementById(id)};
+var fields=[].slice.call(document.querySelectorAll('[data-s]'));
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function plusDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function kind(){return $('kind-estimate').checked?'Estimate':'Invoice'}
+function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function growAll(){document.querySelectorAll('textarea').forEach(grow)}
+
+function save(){var o={kind:kind()};fields.forEach(function(el){o[el.id]=el.value});
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(o&&typeof o==='object'){fields.forEach(function(el){if(typeof o[el.id]==='string')el.value=o[el.id]});
+    if(o.kind==='Estimate')$('kind-estimate').checked=true}
+  if(!$('inv-date').value)$('inv-date').value=iso(new Date())}
+document.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
+document.addEventListener('change',save);
+
+function niceDate(s){var p=String(s).split('-');if(p.length!==3)return s||'';
+  return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
+function priceText(){var raw=$('price').value.replace(/[^0-9.]/g,''),x=parseFloat(raw);if(!isFinite(x))return'';
+  return '£'+x.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+function buildPdf(){
+  var doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
+  var W=595.28,H=841.89,M=50,R=W-M,y=M+10,INK=[22,25,29],DIM=[93,102,114];
+  function font(fam,style,size,col){doc.setFont(fam,style);doc.setFontSize(size);doc.setTextColor.apply(doc,col||INK)}
+  function room(h){if(y+h>H-M){doc.addPage();y=M+10}}
+  function label(t){room(40);font('helvetica','bold',8,DIM);doc.text(t.toUpperCase(),M,y);y+=15}
+  function para(text,size,lh){font('helvetica','normal',size);doc.splitTextToSize(String(text),R-M).forEach(function(l){room(lh);doc.text(l,M,y);y+=lh})}
+  font('times','bold',24);doc.text(CO.name,W/2,y+8,{align:'center'});y+=28;
+  font('helvetica','bold',11);doc.text(CO.tel,W/2,y,{align:'center'});y+=15;
+  font('helvetica','normal',9,DIM);doc.text(CO.addr,W/2,y,{align:'center'});y+=12;doc.text(CO.num,W/2,y,{align:'center'});y+=12;
+  doc.setDrawColor.apply(doc,INK);doc.setLineWidth(1.5);doc.line(M,y,R,y);y+=30;
+  font('helvetica','bold',18);doc.text(kind().toUpperCase(),M,y);
+  font('helvetica','normal',10);doc.text('Date: '+niceDate($('inv-date').value),R,y,{align:'right'});
+  y+=34;
+  label('Customer');para($('cust-name').value||' ',12,16);
+  if($('cust-addr').value.trim())para($('cust-addr').value,11,15);
+  y+=14;label('Work carried out');para($('work-desc').value||' ',11,15.5);
+  y+=10;room(50);doc.setLineWidth(1.5);doc.setDrawColor.apply(doc,INK);doc.line(M,y,R,y);y+=26;
+  font('times','bold',16);doc.text('Total price',M,y);doc.text(priceText()||'£0.00',R,y,{align:'right'});y+=32;
+  var g=$('guarantee-yrs').value.trim();
+  if(g&&g!=='0'){room(20);font('helvetica','normal',11);doc.text('Guarantee: '+g+(g==='1'?' year':' years'),M,y);y+=26}
+  if($('signature').value.trim()){label('Signed');room(28);font('times','italic',20);doc.text($('signature').value,M,y+8);y+=14;
+    doc.setLineWidth(.8);doc.line(M,y,M+220,y);y+=26}
+  return doc;
+}
+
+var hosted=!!(window.claude&&typeof window.claude.use==='function'),dl=null,dlReady=!hosted;
+if(hosted){window.claude.use('downloads').then(function(ns){dl=ns;dlReady=true},function(){dlReady=true})}
+else{$('printBtn').hidden=false}
+var msgT;
+function say(t){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(function(){$('msg').textContent=''},8000)}
+function doPrint(){try{window.print()}catch(e){say('Printing is not available here. Take a screenshot instead.')}}
+$('printBtn').addEventListener('click',doPrint);
+$('pdfBtn').addEventListener('click',function(){
+  if(!window.jspdf){
+    if(hosted)say('The PDF tool did not load. Check your signal and reload, or take a screenshot.');
+    else{say('No signal, so use Print and choose Save as PDF, or take a screenshot.');doPrint()}
+    return}
+  var who=$('cust-name').value.trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  var name=kind()+(who?'-'+who:'')+'-'+($('inv-date').value||iso(new Date()))+'.pdf',blob;
+  try{blob=buildPdf().output('blob')}catch(e){say('Could not make the PDF. Take a screenshot instead.');return}
+  if(hosted){
+    if(!dlReady){say('Still getting ready. Try again in a moment.');return}
+    if(!dl){say('Saving a PDF is not available in this view. Take a screenshot instead.');return}
+    dl.save({filename:name,data:blob}).then(function(){say('Saved '+name)},function(err){
+      say(err&&err.code==='declined'?'Save cancelled.':'Could not save the PDF here. Take a screenshot instead.')});
+    return}
+  try{var file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:name}).then(function(){say('Done.')},function(e){if(!e||e.name!=='AbortError')say('Could not share the PDF. Take a screenshot instead.')});return}}catch(e){}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();say('Saved '+name)}
+  catch(e){doPrint()}
+});
+var armed=false,armT;
+$('clearBtn').addEventListener('click',function(){
+  var b=this;
+  if(!armed){armed=true;b.textContent='Tap again to clear';armT=setTimeout(function(){armed=false;b.textContent='Clear for next invoice'},4000);return}
+  clearTimeout(armT);armed=false;b.textContent='Clear for next invoice';
+  ['cust-name','cust-addr','work-desc','price','guarantee-yrs','signature'].forEach(function(id){$(id).value=''});
+  $('inv-date').value=iso(new Date());$('kind-invoice').checked=true;
+  growAll();save();window.scrollTo(0,0);say('Cleared.');
+});
+
+load();growAll();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>
