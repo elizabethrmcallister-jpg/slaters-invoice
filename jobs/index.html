@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musselburgh Slaters jobs</title>
+<meta name="theme-color" content="#1f4e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jobs">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Plan: one list of jobs grouped by stage, one big button per job to move it on. Same paper look as the invoice. */
+:root{color-scheme:light;--bg:#e9ecf0;--paper:#ffffff;--ink:#16191d;--muted:#5d6672;--line:#c9d0d8;--field:#f5f7f9;--accent:#1f4e8c;--late:#a23a12;
+--display:Georgia,"Times New Roman",Times,serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 var(--body)}
+input,textarea,button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 32px;display:flex;flex-direction:column;gap:18px}
+h1{font:700 26px/1.1 var(--display);margin:0;text-align:center}
+.add{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.add label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:10px 11px;font-size:16px;line-height:1.4;resize:none}
+button{cursor:pointer;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;padding:8px 12px;min-height:44px}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;min-height:48px}
+button.small{min-height:38px;font-size:14px;color:var(--muted);padding:6px 10px}
+section{display:flex;flex-direction:column;gap:8px}
+h2,summary{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0;display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:5px}
+h2 b,summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:8px}
+details>div{display:flex;flex-direction:column;gap:8px}
+.job{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.job .txt{margin:0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.job .age{font-size:13px;color:var(--muted)}
+.job .age.late{color:var(--late);font-weight:600}
+.job .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.job .row .go{flex:1 1 150px}
+.job a.call{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1.5px solid var(--accent);border-radius:8px;color:var(--accent);font-weight:600;text-decoration:none}
+.empty{margin:0;text-align:center;color:var(--muted)}
+.foot{margin:0;font-size:13px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jobs</h1>
+  <form class="add" id="addForm">
+    <label for="newJob">New job</label>
+    <textarea id="newJob" rows="2" placeholder="Name, address, phone, what's needed"></textarea>
+    <button type="submit" class="go">Add job</button>
+  </form>
+  <div id="board" class="wrap" style="padding:0"></div>
+  <p class="foot">This list is kept on this phone only.</p>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='slaters-jobs-v1',DAY=864e5;
+var STAGES=[
+  {t:'To visit',b:'Visited'},
+  {t:'To quote',b:'Quote sent'},
+  {t:'Waiting on customer',b:'They said yes'},
+  {t:'Workers to book',b:'Workers booked'},
+  {t:'In progress',b:'Job finished'},
+  {t:'To invoice',b:'Invoice sent'},
+  {t:'Unpaid',b:'Paid'},
+  {t:'Done',b:''}];
+var LAST=STAGES.length-1;
+var $=function(id){return document.getElementById(id)};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var jobs=null;
+try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.jobs))jobs=o.jobs}catch(e){}
+if(!jobs)jobs=[{id:uid(),text:'Example: Mrs Brown, 12 High St, slipped slates, 07700 900123.\nTap Visited to move this on, or Delete to remove it.',stage:0,since:Date.now()}];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({jobs:jobs}))}catch(e){}}
+var armed=null,armT=null,editing=null;
+function arm(key){armed=key;clearTimeout(armT);armT=setTimeout(function(){armed=null;render()},4000);render()}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(cls,text,fn){var b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b}
+function age(j){var d=Math.floor((Date.now()-j.since)/DAY);return d<=0?'Since today':d===1?'Here for 1 day':'Here for '+d+' days'}
+function phone(text){var m=String(text).match(/(?:\+44[\s-]?|0)\d(?:[\s-]?\d){8,10}/);return m?m[0]:null}
+function move(j,to){j.stage=to;j.since=Date.now();armed=null;save();render()}
+
+function card(j){
+  var c=el('div','job');
+  if(editing===j.id){
+    var ta=el('textarea');ta.id='edit-'+j.id;ta.rows=3;ta.value=j.text;c.appendChild(ta);
+    var r=el('div','row');
+    r.appendChild(btn('go','Save',function(){var v=ta.value.trim();if(v){j.text=v;save()}editing=null;render()}));
+    r.appendChild(btn('small','Cancel',function(){editing=null;render()}));
+    c.appendChild(r);return c}
+  c.appendChild(el('p','txt',j.text));
+  var days=Math.floor((Date.now()-j.since)/DAY);
+  if(j.stage<LAST)c.appendChild(el('div','age'+(days>=7?' late':''),age(j)));
+  var row=el('div','row');
+  if(j.stage<LAST)row.appendChild(btn('go',STAGES[j.stage].b,function(){move(j,j.stage+1)}));
+  var p=phone(j.text);
+  if(p&&j.stage<LAST){var a=el('a','call','Call');a.href='tel:'+p.replace(/[^\d+]/g,'');row.appendChild(a)}
+  c.appendChild(row);
+  var r2=el('div','row');
+  if(j.stage>0)r2.appendChild(btn('small','Back a step',function(){move(j,j.stage-1)}));
+  if(j.stage<LAST)r2.appendChild(btn('small','Edit',function(){editing=j.id;render();var t=$('edit-'+j.id);if(t)t.focus()}));
+  r2.appendChild(btn('small',armed===j.id?'Tap again to delete':'Delete',function(){
+    if(armed!==j.id){arm(j.id);return}
+    jobs=jobs.filter(function(x){return x!==j});armed=null;save();render()}));
+  c.appendChild(r2);
+  return c}
+
+function render(){
+  var board=$('board');board.textContent='';
+  var open=jobs.filter(function(j){return j.stage<LAST});
+  if(!open.length)board.appendChild(el('p','empty','No open jobs. Add one above.'));
+  STAGES.forEach(function(s,i){
+    var list=jobs.filter(function(j){return j.stage===i}).sort(function(a,b){return i===LAST?b.since-a.since:a.since-b.since});
+    if(!list.length)return;
+    if(i<LAST){
+      var sec=el('section');var h=el('h2',null,s.t+' ');h.appendChild(el('b',null,String(list.length)));sec.appendChild(h);
+      list.forEach(function(j){sec.appendChild(card(j))});board.appendChild(sec)}
+    else{
+      var d=el('details');d.id='doneBox';if(doneOpen)d.open=true;
+      d.addEventListener('toggle',function(){doneOpen=d.open});
+      var sm=el('summary',null,'Done (tap to show) ');sm.appendChild(el('b',null,String(list.length)));d.appendChild(sm);
+      var box=el('div');list.forEach(function(j){box.appendChild(card(j))});
+      box.appendChild(btn('small',armed==='alldone'?'Tap again to clear all done jobs':'Clear all done jobs',function(){
+        if(armed!=='alldone'){arm('alldone');return}
+        jobs=jobs.filter(function(x){return x.stage<LAST});armed=null;save();render()}));
+      d.appendChild(box);board.appendChild(d)}
+  });
+}
+var doneOpen=false;
+$('addForm').addEventListener('submit',function(e){e.preventDefault();var t=$('newJob'),v=t.value.trim();if(!v){t.focus();return}
+  jobs.push({id:uid(),text:v,stage:0,since:Date.now()});t.value='';save();render()});
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>
