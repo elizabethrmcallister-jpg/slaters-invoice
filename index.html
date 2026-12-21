@@ -69,7 +69,7 @@ input,textarea,button{font:inherit;color:inherit}
   <label class="f"><span>Job address</span><input id="cust-addr" data-s autocomplete="off"></label>
   <label class="f"><span>Date</span><input id="inv-date" data-s type="date"></label>
 
-  <label class="f"><span>Work carried out</span><textarea id="work-desc" data-s rows="6"></textarea></label>
+  <label class="f"><span id="work-label">Work carried out</span><textarea id="work-desc" data-s rows="6"></textarea></label>
 
   <div class="price">
     <label for="price">Total price</label>
@@ -115,6 +115,8 @@ var fields=[].slice.call(document.querySelectorAll('[data-s]'));
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function plusDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
 function kind(){return $('kind-estimate').checked?'Estimate':'Invoice'}
+function workLabel(){return kind()==='Estimate'?'Work to be carried out':'Work carried out'}
+function syncKind(){$('work-label').textContent=workLabel()}
 function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 function growAll(){document.querySelectorAll('textarea').forEach(grow)}
 
@@ -125,7 +127,7 @@ function load(){var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}c
     if(o.kind==='Estimate')$('kind-estimate').checked=true}
   if(!$('inv-date').value)$('inv-date').value=iso(new Date())}
 document.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
-document.addEventListener('change',save);
+document.addEventListener('change',function(){syncKind();save()});
 
 function niceDate(s){var p=String(s).split('-');if(p.length!==3)return s||'';
   return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
@@ -148,7 +150,7 @@ function buildPdf(){
   y+=34;
   label('Customer');para($('cust-name').value||' ',12,16);
   if($('cust-addr').value.trim())para($('cust-addr').value,11,15);
-  y+=14;label('Work carried out');para($('work-desc').value||' ',11,15.5);
+  y+=14;label(workLabel());para($('work-desc').value||' ',11,15.5);
   y+=10;room(50);doc.setLineWidth(1.5);doc.setDrawColor.apply(doc,INK);doc.line(M,y,R,y);y+=26;
   font('times','bold',16);doc.text('Total price',M,y);doc.text(priceText()||'£0.00',R,y,{align:'right'});y+=32;
   var g=$('guarantee-yrs').value.trim();
@@ -192,10 +194,10 @@ $('clearBtn').addEventListener('click',function(){
   clearTimeout(armT);armed=false;b.textContent='Clear for next invoice';
   ['cust-name','cust-addr','work-desc','price','guarantee-yrs','signature'].forEach(function(id){$(id).value=''});
   $('inv-date').value=iso(new Date());$('kind-invoice').checked=true;
-  growAll();save();window.scrollTo(0,0);say('Cleared.');
+  syncKind();growAll();save();window.scrollTo(0,0);say('Cleared.');
 });
 
-load();growAll();
+load();syncKind();growAll();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>
